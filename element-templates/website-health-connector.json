@@ -1,0 +1,167 @@
+{
+  "$schema": "https://unpkg.com",
+  "name": "Website Uptime & SSL Health Checker",
+  "id": "io.sitepulse.connector.health.WebsiteHealthConnector.v1",
+  "version": 1,
+  "description": "Checks website availability, response time latency, and HTTPS SSL certificate expiry.",
+  "documentationRef": "https://github.com/sitepulse-connectors/camunda-website-health-connector",
+  "category": {
+    "id": "connectors",
+    "name": "Connectors"
+  },
+  "appliesTo": [
+    "bpmn:Task"
+  ],
+  "elementType": {
+    "value": "bpmn:ServiceTask"
+  },
+  "groups": [
+    {
+      "id": "target",
+      "label": "Target Website"
+    },
+    {
+      "id": "thresholds",
+      "label": "Performance & Status Thresholds"
+    },
+    {
+      "id": "ssl",
+      "label": "SSL Certificate Monitoring"
+    },
+    {
+      "id": "output",
+      "label": "Output Mapping"
+    }
+  ],
+  "properties": [
+    {
+      "type": "Hidden",
+      "value": "io.sitepulse:website-health:1",
+      "binding": {
+        "type": "zeebe:taskDefinition",
+        "property": "type"
+      }
+    },
+    {
+      "id": "url",
+      "label": "Website URL",
+      "description": "Full public HTTP or HTTPS URL to check (e.g., https://example.com)",
+      "group": "target",
+      "type": "String",
+      "feel": "optional",
+      "binding": {
+        "type": "zeebe:input",
+        "name": "url"
+      },
+      "constraints": {
+        "notEmpty": true
+      }
+    },
+    {
+      "id": "httpMethod",
+      "label": "HTTP Method",
+      "description": "GET fetches the page; HEAD checks headers only for faster lightweight pings.",
+      "group": "target",
+      "type": "Dropdown",
+      "value": "GET",
+      "choices": [
+        { "name": "GET", "value": "GET" },
+        { "name": "HEAD", "value": "HEAD" }
+      ],
+      "binding": {
+        "type": "zeebe:input",
+        "name": "httpMethod"
+      }
+    },
+    {
+      "id": "followRedirects",
+      "label": "Follow Redirects",
+      "description": "Automatically follow HTTP 301/302 redirects to the final destination.",
+      "group": "target",
+      "type": "Boolean",
+      "value": true,
+      "optional": true,
+      "binding": {
+        "type": "zeebe:input",
+        "name": "followRedirects"
+      }
+    },
+    {
+      "id": "timeoutSeconds",
+      "label": "Timeout (Seconds)",
+      "description": "Maximum wait time in seconds before marking the website as DOWN (1-60s).",
+      "group": "thresholds",
+      "type": "Number",
+      "value": 10,
+      "optional": true,
+      "binding": {
+        "type": "zeebe:input",
+        "name": "timeoutSeconds"
+      }
+    },
+    {
+      "id": "maxResponseTimeMs",
+      "label": "Slow Response Threshold (ms)",
+      "description": "If the site loads slower than this (in milliseconds), status becomes DEGRADED.",
+      "group": "thresholds",
+      "type": "Number",
+      "value": 3000,
+      "optional": true,
+      "binding": {
+        "type": "zeebe:input",
+        "name": "maxResponseTimeMs"
+      }
+    },
+    {
+      "id": "expectedStatusCodes",
+      "label": "Expected HTTP Status Codes",
+      "description": "Optional FEEL list of valid HTTP codes (e.g., =[200, 201, 204]). Defaults to any 2xx/3xx.",
+      "group": "thresholds",
+      "type": "String",
+      "feel": "required",
+      "optional": true,
+      "binding": {
+        "type": "zeebe:input",
+        "name": "expectedStatusCodes"
+      }
+    },
+    {
+      "id": "sslWarningDays",
+      "label": "SSL Expiry Warning (Days)",
+      "description": "Mark status as DEGRADED if the HTTPS SSL certificate expires within this many days.",
+      "group": "ssl",
+      "type": "Number",
+      "value": 14,
+      "optional": true,
+      "binding": {
+        "type": "zeebe:input",
+        "name": "sslWarningDays"
+      }
+    },
+    {
+      "id": "resultVariable",
+      "label": "Result Variable",
+      "description": "Process variable name that will store the full health check response object.",
+      "group": "output",
+      "type": "String",
+      "value": "healthResult",
+      "binding": {
+        "type": "zeebe:taskHeader",
+        "key": "resultVariable"
+      }
+    },
+    {
+      "id": "resultExpression",
+      "label": "Result Expression",
+      "description": "Optional FEEL expression to extract specific fields into separate process variables.",
+      "group": "output",
+      "type": "Text",
+      "feel": "required",
+      "optional": true,
+      "binding": {
+        "type": "zeebe:taskHeader",
+        "key": "resultExpression"
+      }
+    }
+  ]
+}
